@@ -85,6 +85,8 @@ Toggle **Skip AI** to use templates / the built-in release parser (no Anthropic 
 
 | Variable | Why |
 |----------|-----|
+| `STUDIO_PASSWORD` | **Required.** Long random password for the studio. Sign in at `/login` (12-hour session cookie). With it unset, every page and API route refuses requests |
+| `RELEASE_WEBHOOK_SECRET` | GitHub webhook secret for `/api/releases/hook` (HMAC checked) |
 | `ANTHROPIC_API_KEY` | Claude wording for releases + announcements + image art direction / SVG |
 | `TWITTER_BEARER_TOKEN` | Same token as `graphify-social-bot` / `graphify-tweet-agent` (X read) |
 | `EXA_API_KEY` | Live Exa multi-pass search (news + blogs + deep) for press (dashboard.exa.ai) |
