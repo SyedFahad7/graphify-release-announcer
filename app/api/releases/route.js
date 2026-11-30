@@ -7,6 +7,7 @@ import { postAnnouncement, preparePostText } from '../../../discord';
 import { buildProduction } from '../../../lib/poll-releases';
 import * as queue from '../../../lib/release-queue';
 import * as github from '../../../github';
+import { isStudioAuthorized, unauthorizedResponse } from '../../../lib/studio-auth';
 
 function withChunks(row) {
   const text = row.paste_text || '';
@@ -28,7 +29,8 @@ function discordBudget() {
   return 1990;
 }
 
-export async function GET() {
+export async function GET(request) {
+  if (!isStudioAuthorized(request)) return unauthorizedResponse();
   if (!queue.configured()) {
     return Response.json({ pending: [], configured: false });
   }
@@ -41,6 +43,8 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  // Sending posts to Discord. Never allow this without the studio password.
+  if (!isStudioAuthorized(request)) return unauthorizedResponse();
   try {
     const body = await request.json();
     const tag = String(body.tag || '').trim();
