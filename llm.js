@@ -48,6 +48,7 @@ COVERAGE + LENGTH (critical — match Coolify catch-ups):
 - The Discord bot can only send one 2000-character message. Use SHORT bullets (one tight line each, usually under ~90 chars) so more items survive.
   Good: "PHP extractor no longer fuses same-named classes across namespaces"
   Bad: a long multi-clause explanation of the same bug.
+- 14 bullets at most across all sections. With many releases, pick the changes users will notice most.
 - Deduplicate only when the same change is restated.
 - CLEAN STYLE (default true): no issue/PR numbers, no "thanks @contributor" unless CLEAN_STYLE is false.
 - Do NOT invent changes. Only use the provided notes.
@@ -198,7 +199,7 @@ async function polishCombinedWithLLM(releases) {
   const text = await callClaude({
     system: COMBINE_SYSTEM,
     user: combineUserPrompt(releases),
-    maxTokens: 8192,
+    maxTokens: 4096,
   });
   return normalizeLlmContent(extractJson(text));
 }

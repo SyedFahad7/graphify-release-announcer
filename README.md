@@ -2,14 +2,14 @@
 
 Your **personal draft studio** for Graphify. Three surfaces on one Vercel site:
 
-1. **Releases** — Coolify-style `#production-releases` posts (single tag or combine 2–4).
+1. **Releases** — Coolify-style `#production-releases` posts (single tag or combine 2–10).
 2. **Announcements** — `#announcements` drafts from Safi’s X, `@graphify`, star milestones
    (80k / 90k / 100k), latest release teaser, **Exa** live web/news search, and **RSS**
    (Google News + HN by default). Compose from a tweet / release / article URL too.
 3. **Reddit** — paste-only community posts grounded on the same signals + `brand/reddit`
    (human voice, low promo, subreddit promo policies). Never auto-posts to Reddit.
 
-**Release posts wait for you.** A check runs twice a day (09:00 and 21:00 IST). If a new GitHub release exists, the draft shows on this site. Discord gets it only after you click **Send**. Announcements and Reddit stay copy-paste.
+**Release posts go out on their own.** A GitHub webhook posts each new release within a minute or so, and a check at 09:00 and 21:00 IST catches anything it missed. Announcements and Reddit stay copy-paste.
 
 > Community **videos/articles** for `#resources` live in the separate site
 > `graphify-resources-studio/` (fetch → draft → Trigger).
@@ -47,7 +47,7 @@ npm run dev            # http://localhost:3000
 
 Open the site:
 
-- **Releases** → **Check latest release** (or Combine 2–4) → Copy into `#production-releases`.
+- **Releases** → **Check latest release** (or Combine 2–10) → **Send to Discord** or Copy.
 - **Announcements** → **Check for news** → pick a signal → **Draft announcement** → Copy into `#announcements`.
 - **Reddit** → **Gather context** → pick subreddit + angle + subtlety → **Draft Reddit post** → Copy title / body into Reddit yourself.
 - Optional checkbox **Create image too** (Announcements) — Claude brainstorms from Graphify **Design DNA** (`brand/graphify-design-dna.json`, zanwei schema) + `brand/announce-image.md`, renders SVG atmosphere/type, then **injects official logo PNGs** from `brand/logos/` (never redraws the mark). Download for Discord yourself (never auto-posts).
@@ -97,6 +97,7 @@ Toggle **Skip AI** to use templates / the built-in release parser (no Anthropic 
 | `PRODUCTION_RELEASES_CHANNEL_ID` | Discord channel the bot posts into |
 | `PRODUCTION_RELEASES_ROLE_ID` | `@Production Releases` role so the ping is real |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Stores the approval queue. Run `supabase/migrations/002_release_drafts.sql` |
+| `RELEASE_START_AFTER` | Optional. Auto posting treats this tag and everything older as already announced, e.g. `v0.9.123` |
 | `CRON_SECRET` | Locks the twice-daily check. Vercel sends it on cron requests |
 | `OPENAI_API_KEY` | Optional; only if you want raster PNG via `gpt-image-1.5` |
 | `ANNOUNCE_IMAGE_ENGINE` | Default `anthropic` (Claude SVG). `auto` / `openai` if you add OpenAI later |
@@ -176,7 +177,7 @@ The post matches the #production-releases format you already paste (title, `@Pro
 1. Run `supabase/migrations/002_release_drafts.sql` in the Supabase SQL editor.
 2. On the Vercel project, set `DISCORD_TOKEN`, `PRODUCTION_RELEASES_CHANNEL_ID`, `PRODUCTION_RELEASES_ROLE_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `CRON_SECRET`.
 3. A published GitHub release can hit `POST /api/releases/hook` (event: **Releases**, content type JSON, secret `RELEASE_WEBHOOK_SECRET` or `GITHUB_WEBHOOK_SECRET`). The hook answers immediately and posts in the background.
-4. The same check runs on the cron (`/api/releases/poll` at 09:00 and 21:00 IST) in case the hook was missed. It reads the last 100 messages in `#production-releases` plus the `release_drafts` rows. Tags already posted are skipped. One new stable release is posted alone. Two to four are combined into one catch-up. Drafts and prereleases are ignored. A first run with no history records the current release and does not backfill.
+4. The same check runs on the cron (`/api/releases/poll` at 09:00 and 21:00 IST) in case the hook was missed. It reads the last 100 messages in `#production-releases` plus the `release_drafts` rows. Tags already posted are skipped. One new stable release is posted alone. Two to ten are combined into one catch-up. With a longer gap, only the newest ten are covered. Drafts and prereleases are ignored. A first run with no history records the current release and does not backfill.
 5. The site **Send** button still posts whatever you are looking at.
 
 The Discord bot needs **Send Messages** in that channel and permission to mention the Production Releases role. Long posts are split into Discord-sized messages. Only the first message pings the role.

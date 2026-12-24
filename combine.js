@@ -2,9 +2,7 @@ const config = require('./config');
 const { emptySections, SECTION_ORDER, parseReleaseBody } = require('./parse');
 const { polishCombinedWithLLM } = require('./llm');
 const { buildChannels } = require('./channels');
-
-const MAX_COMBINE = 4;
-const MIN_COMBINE = 2;
+const { MIN_COMBINE, MAX_COMBINE } = require('./limits');
 
 function parseSemver(tag) {
   const m = String(tag || '')
@@ -35,18 +33,24 @@ function normKey(text) {
     .slice(0, 80);
 }
 
+/**
+ * Merge parsed releases (oldest first). Bullets are dealt out one per release,
+ * newest first, because trimming to one Discord message drops them from the end.
+ */
 function mergeContents(contents) {
   const sections = emptySections();
   const seen = new Set();
+  const newestFirst = [...contents].reverse();
 
-  for (const content of contents) {
-    for (const key of SECTION_ORDER) {
-      const items = content.sections?.[key] || [];
-      for (const item of items) {
-        const k = normKey(item);
+  for (const key of SECTION_ORDER) {
+    const lists = newestFirst.map((c) => c.sections?.[key] || []);
+    const longest = Math.max(0, ...lists.map((l) => l.length));
+    for (let i = 0; i < longest; i++) {
+      for (const list of lists) {
+        const k = normKey(list[i] || '');
         if (!k || seen.has(k)) continue;
         seen.add(k);
-        sections[key].push(item);
+        sections[key].push(list[i]);
       }
     }
   }
@@ -56,6 +60,7 @@ function mergeContents(contents) {
 
 function listTagsHuman(tags) {
   if (tags.length === 2) return `${tags[0]} and ${tags[1]}`;
+  if (tags.length > 4) return `${tags[0]} through ${tags[tags.length - 1]}`;
   return `${tags.slice(0, -1).join(', ')}, and ${tags[tags.length - 1]}`;
 }
 
@@ -76,7 +81,7 @@ function sectionCount(content) {
 }
 
 /**
- * Build a combined announcement from 2–4 release tags.
+ * Build a combined announcement from several release tags.
  * Prefers one thorough Claude pass over all notes so the post feels multi-release sized.
  */
 async function buildCombinedAnnouncement(tags, opts = {}) {
@@ -87,12 +92,12 @@ async function buildCombinedAnnouncement(tags, opts = {}) {
     throw new Error(`Pick ${MIN_COMBINE}–${MAX_COMBINE} releases to combine (got ${unique.length}).`);
   }
 
+  // Auto posting already has the releases. Otherwise fetch them side by side.
   const github = require('./github');
-  const fetched = [];
-  for (const tag of unique) {
-    log(`fetching ${tag}`);
-    fetched.push(await github.getReleaseByTag(tag));
-  }
+  const given = new Map((opts.releases || []).map((r) => [r.tag, r]));
+  const fetched = await Promise.all(
+    unique.map((tag) => given.get(tag) || github.getReleaseByTag(tag))
+  );
 
   fetched.sort(compareReleases);
   const tagsOldestFirst = fetched.map((r) => r.tag);
@@ -115,6 +120,7 @@ async function buildCombinedAnnouncement(tags, opts = {}) {
         content = null;
       }
     } catch (err) {
+      console.error('Claude catch-up failed, using the parser:', err.message);
       log(`LLM catch-up failed (${err.message}); merging parsers`);
       content = null;
     }
@@ -183,6 +189,8 @@ module.exports = {
   buildCombinedAnnouncement,
   mergeContents,
   buildCombinedIntro,
+  compareReleases,
+  parseSemver,
   MAX_COMBINE,
   MIN_COMBINE,
 };

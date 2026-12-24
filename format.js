@@ -103,6 +103,16 @@ function footerBlock(release, style, opts = {}) {
   const links = Array.isArray(opts.releaseLinks) ? opts.releaseLinks.filter((l) => l?.tag && l?.url) : [];
 
   // Multi-release catch-up: one link per covered tag.
+  if (links.length > 4) {
+    // One link per tag would eat half of a 2000 character message.
+    const last = links[links.length - 1];
+    const lines = [
+      `📝 Latest release notes: ${last.url}`,
+      `All ${links.length} releases: ${last.url.replace(/\/releases\/tag\/.*$/, '/releases')}`,
+    ];
+    if (style === 'quote') return lines.map((l) => `> ${l}`).join('\n');
+    return lines.map((l) => `**${l}**`).join('\n');
+  }
   if (links.length > 1) {
     const lines = ['📝 Full release notes:', ...links.map((l) => `${l.tag}: ${l.url}`)];
     if (style === 'quote') return lines.map((l) => `> ${l}`).join('\n');
@@ -225,7 +235,7 @@ function stripPings(text) {
 }
 
 function isProtectedBlock(block) {
-  return /install \/ upgrade/i.test(block) || /full release notes/i.test(block);
+  return /install \/ upgrade/i.test(block) || /(full|latest) release notes/i.test(block);
 }
 
 /**

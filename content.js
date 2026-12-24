@@ -21,6 +21,7 @@ async function buildContent(release, opts = {}) {
       }
       log('LLM returned nothing usable, using parser');
     } catch (err) {
+      console.error('Claude polish failed, using the parser:', err.message);
       log(`LLM polish failed (${err.message}); using parser`);
     }
   } else if (!noLlm) {

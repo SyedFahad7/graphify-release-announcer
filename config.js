@@ -99,6 +99,9 @@ const config = {
   // Drop RSS items older than this (keeps the queue feeling "today")
   rssMaxAgeDays: int(process.env.ANNOUNCE_RSS_MAX_AGE_DAYS, 21),
 
+  // Auto posting treats this tag and everything older as already announced.
+  releaseStartAfter: (process.env.RELEASE_START_AFTER || '').trim(),
+
   // Approval queue for the Vercel "Send to Discord" button. Same project as the stats bot.
   supabaseUrl: (process.env.SUPABASE_URL || '').replace(/\/$/, ''),
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',

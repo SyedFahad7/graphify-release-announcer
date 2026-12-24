@@ -1,5 +1,6 @@
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 120;
 
 import * as github from '../../../github';
 import { buildContent } from '../../../content';
@@ -36,7 +37,7 @@ export async function GET(request) {
       return Response.json({ releases: releases.map(slim) });
     }
 
-    // Combine 2–4 releases into one catch-up announcement.
+    // Combine several releases into one catch-up announcement.
     if (mode === 'combine' || tagsParam) {
       const tags = (tagsParam || '')
         .split(',')
