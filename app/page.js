@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AnnouncementsPanel from './AnnouncementsPanel';
 import RedditPanel from './RedditPanel';
+import { MIN_COMBINE, MAX_COMBINE } from '../limits';
 
-const MAX_COMBINE = 4;
-const MIN_COMBINE = 2;
 
 function fmtDate(d) {
   if (!d) return '';
@@ -247,8 +246,8 @@ export default function Page() {
         <div>
           <h1>Graphify Studio</h1>
           <p>
-            Release posts are drafted twice a day. Nothing goes to Discord until you click{' '}
-            <strong>Send</strong>. Announcements and Reddit stay copy-paste.
+            New releases post to #production-releases on their own. Use{' '}
+            <strong>Send</strong> here to post one yourself. Announcements and Reddit stay copy-paste.
           </p>
         </div>
         <div className="repo-badge">Graphify-Labs/graphify</div>
@@ -336,7 +335,7 @@ export default function Page() {
           className={`mode-tab ${mode === 'combine' ? 'active' : ''}`}
           onClick={() => switchMode('combine')}
         >
-          Combine 2–4
+          Combine {MIN_COMBINE}–{MAX_COMBINE}
         </button>
       </div>
 

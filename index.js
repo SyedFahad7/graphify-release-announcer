@@ -8,6 +8,7 @@ const { buildContent } = require('./content');
 const { buildAnnouncement, buildAnnouncementDetailed } = require('./format');
 const { postAnnouncement } = require('./discord');
 const state = require('./state');
+const { MIN_COMBINE, MAX_COMBINE } = require('./limits');
 
 const OUTPUT_DIR = path.join(__dirname, 'output');
 
@@ -106,11 +107,11 @@ async function cmdGenerate(positional, flags) {
   await produce(release, flags);
 }
 
-// Catch-up post from 2–4 tags you missed announcing.
+// Catch-up post from several tags you missed announcing.
 async function cmdCombine(positional, flags) {
   const { buildCombinedAnnouncement } = require('./combine');
-  if (positional.length < 2 || positional.length > 4) {
-    console.error('Usage: node index.js combine <tag1> <tag2> [tag3] [tag4] [--copy] [--no-llm]');
+  if (positional.length < MIN_COMBINE || positional.length > MAX_COMBINE) {
+    console.error('Usage: node index.js combine <tag1> <tag2> [...] [--copy] [--no-llm]');
     process.exit(1);
   }
   const result = await buildCombinedAnnouncement(positional, {
@@ -261,7 +262,7 @@ Usage:
   node index.js check              One-shot version of track (generate a draft if latest is new)
   node index.js seed               Mark the current latest as handled (so 'track' only flags newer ones)
   node index.js post [tag]         (optional) Also post it to Discord yourself — needs Discord env
-  node index.js combine t1 t2 [t3] [t4]   Catch-up post spanning 2–4 releases you missed
+  node index.js combine t1 t2 [...]   Catch-up post spanning ${MIN_COMBINE}–${MAX_COMBINE} releases you missed
 
 Flags:
   --copy            Copy the generated announcement to your clipboard (ready to paste)

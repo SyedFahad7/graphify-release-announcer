@@ -1,6 +1,6 @@
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 import { after } from 'next/server';
 import { autoPublish, verifyGithubSignature } from '../../../../lib/auto-publish';
@@ -33,7 +33,8 @@ export async function POST(request) {
   after(async () => {
     try {
       const result = await autoPublish();
-      console.log('release hook', result.action, result.tags || result.tag || '');
+      if (result.ok) console.log('release hook', result.action, result.tags || result.tag || '');
+      else console.error('release hook did not post:', result.error);
     } catch (err) {
       console.error('release hook failed:', err.message);
     }
