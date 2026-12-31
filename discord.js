@@ -8,10 +8,11 @@ const SUPPRESS_EMBEDS = 1 << 2;
 
 async function sendMessage(channelId, content, { allowRolePing }) {
   const body = { content, flags: SUPPRESS_EMBEDS };
-  // Only allow the configured role to actually ping; suppress @everyone/user pings.
-  body.allowed_mentions = allowRolePing && config.roleId
-    ? { parse: [], roles: [config.roleId] }
-    : { parse: [] };
+  // Release posts ping @everyone by default, or only the configured role when RELEASE_PING=role.
+  // Everything else stays silent: no user pings, no stray role pings.
+  if (allowRolePing && config.releasePing === 'everyone') body.allowed_mentions = { parse: ['everyone'] };
+  else if (allowRolePing && config.roleId) body.allowed_mentions = { parse: [], roles: [config.roleId] };
+  else body.allowed_mentions = { parse: [] };
 
   const res = await fetch(`${API}/channels/${channelId}/messages`, {
     method: 'POST',
@@ -45,9 +46,12 @@ async function postAnnouncement(text) {
   return 1;
 }
 
-/** Turn the copy-paste mention into a real role ping when a role id is set. */
+/** Turn the copy-paste mention into the real ping: @everyone, or the role when RELEASE_PING=role. */
 function preparePostText(text) {
   if (!text) return text;
+  if (config.releasePing === 'everyone') {
+    return text.replace(/<@&\d+>/, '@everyone').replace(`@${config.roleName}`, '@everyone');
+  }
   if (text.includes('<@&')) return text;
   if (!config.roleId) return text;
   return text.replace(`@${config.roleName}`, `<@&${config.roleId}>`);

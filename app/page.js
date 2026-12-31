@@ -175,7 +175,7 @@ export default function Page() {
     if (!tag || !post) return;
     if (action === 'send') {
       const ok = window.confirm(
-        `Send ${tag} to #production-releases? This pings @Production Releases.`
+        `Send ${tag} to #production-releases? This pings @everyone.`
       );
       if (!ok) return;
     }

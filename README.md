@@ -95,7 +95,8 @@ Toggle **Skip AI** to use templates / the built-in release parser (no Anthropic 
 | `GITHUB_TOKEN` | Higher GitHub rate limit for stars + releases |
 | `DISCORD_TOKEN` | Bot that posts #production-releases after you click Send |
 | `PRODUCTION_RELEASES_CHANNEL_ID` | Discord channel the bot posts into |
-| `PRODUCTION_RELEASES_ROLE_ID` | `@Production Releases` role so the ping is real |
+| `RELEASE_PING` | Optional. `everyone` (default) pings @everyone on release posts. Set `role` to ping the `@Production Releases` role instead |
+| `PRODUCTION_RELEASES_ROLE_ID` | `@Production Releases` role id, used only when `RELEASE_PING=role` |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Stores the approval queue. Run `supabase/migrations/002_release_drafts.sql` |
 | `RELEASE_START_AFTER` | Optional. Auto posting treats this tag and everything older as already announced, e.g. `v0.9.123` |
 | `CRON_SECRET` | Locks the twice-daily check. Vercel sends it on cron requests |
