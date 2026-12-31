@@ -148,7 +148,7 @@ function renderAnnouncement(release, content, opts) {
   const forPosting = opts.forPosting || false;
   const emoji = config.releaseEmoji;
   const title = opts.title || `${config.productName} ${release.tag} is now live`;
-  const men = mention(forPosting, opts.roleName, opts.roleId);
+  const men = opts.everyone ? '@everyone' : mention(forPosting, opts.roleName, opts.roleId);
   const parts = [];
 
   if (t.headingStyle === 'inline') {
@@ -228,6 +228,7 @@ function buildAnnouncement(release, content, opts = {}) {
 function stripPings(text) {
   return text
     .replace(/<@&\d+>\s*/g, '')
+    .replace(/@everyone\s+/g, '')
     .replace(/@(?:Production Releases|Feature Releases|Security|Beta Testers)\s+/g, '')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')

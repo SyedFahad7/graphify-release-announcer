@@ -64,6 +64,7 @@ function buildChannels(release, content, { forPosting = false, combined = null, 
     makePost('production', 'Production Releases', '#production-releases', !release.prerelease, release, content, {
       ...base,
       roleName: 'Production Releases',
+      everyone: config.releasePing === 'everyone',
       title: prodTitle,
     })
   );

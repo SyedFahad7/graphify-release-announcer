@@ -32,6 +32,8 @@ const config = {
   channelId: process.env.PRODUCTION_RELEASES_CHANNEL_ID || '',
   roleId: process.env.PRODUCTION_RELEASES_ROLE_ID || '',
   roleName: process.env.RELEASE_ROLE_NAME || 'Production Releases',
+  // Who #production-releases posts ping: "everyone" (default) or "role" for @Production Releases.
+  releasePing: (process.env.RELEASE_PING || 'everyone').toLowerCase() === 'role' ? 'role' : 'everyone',
 
   // Post style preset. "peak" = big H1 title + emoji section headers + flat bullets.
   // "shadow" = inline bold title + hollow nested sub-bullets. (both modelled on the
